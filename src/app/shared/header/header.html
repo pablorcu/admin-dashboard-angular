@@ -1,0 +1,137 @@
+<header class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700 z-30">
+  <div class="px-4 sm:px-6 lg:px-8">
+    <div class="flex justify-between items-center py-4">
+
+      <!-- Botón menu y búsqueda -->
+      <div class="flex items-center">
+        <button
+          (click)="onToggleSidebar()"
+          class="p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary-500">
+          <i class="fas fa-bars text-xl"></i>
+        </button>
+
+        <!-- Búsqueda - Oculta en mobile -->
+        <div class="ml-4 flex-1 min-w-0 hidden md:block">
+          <div class="max-w-xs lg:max-w-md relative">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <i class="fas fa-search text-gray-400"></i>
+            </div>
+            <input
+              type="text"
+              [(ngModel)]="searchQuery"
+              (keyup.enter)="onSearch()"
+              placeholder="Buscar..."
+              class="block w-full pl-10 pr-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md leading-5 bg-white dark:bg-gray-700 placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-sm lg:text-base">
+          </div>
+        </div>
+      </div>
+
+      <!-- Acciones del header -->
+      <div class="flex items-center space-x-1 sm:space-x-2 lg:space-x-4">
+
+        <!-- Búsqueda móvil -->
+        <button
+          class="p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary-500 md:hidden">
+          <i class="fas fa-search text-lg"></i>
+        </button>
+
+        <!-- Toggle modo oscuro -->
+        <button
+          (click)="onToggleTheme()"
+          class="p-1.5 sm:p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary-500">
+          <i class="fas fa-moon dark:hidden text-base lg:text-xl"></i>
+          <i class="fas fa-sun hidden dark:block text-base lg:text-xl"></i>
+        </button>
+
+        <!-- Selector de temas de color -->
+        <div class="relative hidden sm:block" #themeDropdown>
+          <button
+            (click)="toggleThemeDropdown()"
+            class="p-1.5 sm:p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary-500">
+            <i class="fas fa-palette text-base lg:text-xl"></i>
+          </button>
+
+          <div
+            *ngIf="showThemeDropdown"
+            class="absolute right-0 mt-2 w-48 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 z-50">
+            <div class="p-2">
+              <div class="text-xs font-medium text-gray-500 dark:text-gray-400 mb-2">Temas de Color</div>
+              <div class="space-y-1">
+                <button
+                  *ngFor="let theme of availableThemes"
+                  (click)="selectColorTheme(theme.name.toLowerCase())"
+                  class="w-full flex items-center px-2 py-1 text-sm rounded hover:bg-gray-100 dark:hover:bg-gray-700"
+                  [class.bg-primary-50]="currentColorTheme === theme.name.toLowerCase()"
+                  [class.dark:bg-primary-900/50]="currentColorTheme === theme.name.toLowerCase()">
+                  <div
+                    class="w-4 h-4 rounded-full mr-2"
+                    [style.background-color]="theme.colors['500']"></div>
+                  {{ theme.name }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notificaciones -->
+        <div class="relative">
+          <button
+            (click)="toggleNotifications()"
+            class="p-1.5 sm:p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary-500 relative">
+            <i class="fas fa-bell text-base lg:text-xl"></i>
+            <span
+              *ngIf="notificationCount > 0"
+              class="absolute -top-0.5 -right-0.5 h-4 w-4 sm:h-5 sm:w-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center font-medium">
+              {{ notificationCount }}
+            </span>
+          </button>
+        </div>
+
+        <!-- Menú de usuario -->
+        <div class="relative" #userMenu>
+          <button
+            (click)="toggleUserMenu()"
+            class="flex items-center space-x-2 lg:space-x-3 p-1.5 sm:p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-500">
+            <img
+              *ngIf="currentUser?.avatar"
+              [src]="currentUser!.avatar"
+              [alt]="currentUser!.name"
+              class="w-7 h-7 sm:w-8 sm:h-8 rounded-full">
+            <div
+              *ngIf="!currentUser?.avatar"
+              class="w-7 h-7 sm:w-8 sm:h-8 bg-primary-500 rounded-full flex items-center justify-center text-white text-xs sm:text-sm font-medium">
+              {{ getInitials(currentUser?.name || 'U') }}
+            </div>
+            <span class="text-sm font-medium text-gray-700 dark:text-gray-300 hidden lg:block">
+              {{ currentUser?.name || 'Usuario' }}
+            </span>
+            <i class="fas fa-chevron-down text-gray-400 text-xs sm:text-sm hidden sm:block"></i>
+          </button>
+
+          <div
+            *ngIf="showUserMenu"
+            class="absolute right-0 mt-2 w-48 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 z-50">
+            <div class="py-1">
+              <a
+                routerLink="/profile"
+                class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
+                <i class="fas fa-user mr-2"></i>Mi Perfil
+              </a>
+              <a
+                routerLink="/settings"
+                class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
+                <i class="fas fa-cog mr-2"></i>Configuración
+              </a>
+              <div class="border-t border-gray-200 dark:border-gray-700"></div>
+              <button
+                (click)="logout()"
+                class="w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
+                <i class="fas fa-sign-out-alt mr-2"></i>Cerrar Sesión
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>

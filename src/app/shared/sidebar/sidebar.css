@@ -1,0 +1,16 @@
+/* Sidebar responsive styles */
+.sidebar-container {
+  will-change: transform;
+}
+
+/* Debug styles - remover después */
+.sidebar-debug {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  background: red;
+  color: white;
+  padding: 5px;
+  z-index: 9999;
+  font-size: 12px;
+}
